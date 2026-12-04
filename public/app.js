@@ -1,11 +1,12 @@
 "use strict";
 (() => {
   const projects = window.PORTFOLIO_PROJECTS;
+  const newProjects = projects.filter(p => p.addedAt && p.addedAt >= "2026-11-17");
   const categories = window.PORTFOLIO_CATEGORIES;
   const materials = window.PORTFOLIO_MATERIALS || {galleries:{}};
   for (const p of projects) p.gallery = [p.galleryGroup, ...(p.extraGalleryGroups || [])].filter(Boolean).flatMap(key => materials.galleries[key] || []);
   const byId = new Map(projects.map(p => [p.id, p]));
-  const state = {category:"all", query:"", format:"all", savedOnly:false, collection:null};
+  const state = {category:"all", query:"", format:"all", savedOnly:false, collection:null, recentOnly:false};
   let saved;
   try { saved = new Set(JSON.parse(localStorage.getItem("kustov-portfolio-saved-v1") || "[]").filter(id => byId.has(id))); } catch { saved = new Set(); }
   const $ = id => document.getElementById(id);
@@ -55,20 +56,20 @@
       else img.addEventListener("load", () => classifyPreview(img), {once:true});
     });
   }
-  const renderCard = p => `<article class="project-card"><button type="button" class="card-open" data-project="${p.id}" aria-label="Подробнее: ${escape(p.title)}">${cover(p,projects.indexOf(p))}<span class="card-body"><span class="card-category">${escape(categoryName(p.category))}</span><h3>${escape(p.title)}</h3><p>${escape(p.summary)}</p><span class="card-tags">${p.tags.map(t => `<span>${escape(t)}</span>`).join("")}</span></span></button><div class="card-footer"><span class="status-dot${p.ready ? "" : " pending"}" aria-hidden="true"></span><span>${escape(p.status)}</span><button class="card-arrow" type="button" data-project="${p.id}" aria-label="Открыть карточку ${escape(p.title)}">↗</button><button type="button" class="bookmark${saved.has(p.id)?" is-saved":""}" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?"Убрать из избранного":"В избранное"}: ${escape(p.title)}">${saved.has(p.id)?"★":"☆"}</button></div></article>`;
+  const renderCard = p => `<article class="project-card"><button type="button" class="card-open" data-project="${p.id}" aria-label="Подробнее: ${escape(p.title)}">${cover(p,projects.indexOf(p))}<span class="card-body"><span class="card-category">${escape(categoryName(p.category))}</span>${p.addedAt?`<span class="new-badge">Новое · 2026</span>`:""}<h3>${escape(p.title)}</h3><p>${escape(p.summary)}</p><span class="card-tags">${p.tags.map(t => `<span>${escape(t)}</span>`).join("")}</span></span></button><div class="card-footer"><span class="status-dot${p.ready ? "" : " pending"}" aria-hidden="true"></span><span>${escape(p.status)}</span><button class="card-arrow" type="button" data-project="${p.id}" aria-label="Открыть карточку ${escape(p.title)}">↗</button><button type="button" class="bookmark${saved.has(p.id)?" is-saved":""}" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?"Убрать из избранного":"В избранное"}: ${escape(p.title)}">${saved.has(p.id)?"★":"☆"}</button></div></article>`;
   function renderFilters() {
-    $("filters").innerHTML = categories.map(c => `<button class="filter${state.category === c.id ? " active" : ""}" type="button" data-category="${c.id}" aria-pressed="${state.category === c.id}">${escape(c.label)} <span>${c.id === "all" ? projects.length : projects.filter(p => p.category === c.id).length}</span></button>`).join("");
+    $("filters").innerHTML = `<button class="filter filter-recent${state.recentOnly?" active":""}" type="button" data-recent-only aria-pressed="${state.recentOnly}">✦ Новое <span>${newProjects.length}</span></button>` + categories.map(c => `<button class="filter${!state.recentOnly && state.category === c.id ? " active" : ""}" type="button" data-category="${c.id}" aria-pressed="${!state.recentOnly && state.category === c.id}">${escape(c.label)} <span>${c.id === "all" ? projects.length : projects.filter(p => p.category === c.id).length}</span></button>`).join("");
   }
   function render() {
     renderFilters();
     const q = normalize(state.query.trim());
-    const filtered = projects.filter(p => (state.category === "all" || p.category === state.category) && (state.format === "all" || p.format === state.format) && (!state.savedOnly || saved.has(p.id)) && (!state.collection || p.collections.includes(state.collection)) && (!q || normalize([p.title,p.summary,p.description,p.audience,p.formatLabel,...p.tags].join(" ")).includes(q)));
+    const filtered = projects.filter(p => (!state.recentOnly || !!p.addedAt) && (state.category === "all" || p.category === state.category) && (state.format === "all" || p.format === state.format) && (!state.savedOnly || saved.has(p.id)) && (!state.collection || p.collections.includes(state.collection)) && (!q || normalize([p.title,p.summary,p.description,p.audience,p.formatLabel,...p.tags].join(" ")).includes(q)));
     const grouped = categories.filter(c => c.id !== "all").map(c => ({category:c,items:filtered.filter(p => p.category === c.id)})).filter(g => g.items.length);
-    const key = [state.category,state.format,state.savedOnly,state.collection||"",q].join("|");
+    const key = [state.category,state.format,state.savedOnly,state.collection||"",q,state.recentOnly].join("|");
     if (key !== lastFilterKey) {
       lastFilterKey = key;
       shownByGroup = new Map();
-      const hasSearchOrFilter = state.category !== "all" || state.format !== "all" || state.savedOnly || !!state.collection || !!q;
+      const hasSearchOrFilter = state.recentOnly || state.category !== "all" || state.format !== "all" || state.savedOnly || !!state.collection || !!q;
       openedGroups = new Set(hasSearchOrFilter ? grouped.map(g => g.category.id) : grouped.slice(0,1).map(g => g.category.id));
     }
     $("project-grid").innerHTML = grouped.map(({category,items}) => {
@@ -89,10 +90,15 @@
       </section>`;
     }).join("");
     classifyPreviews();filtered.map(p => `<article class="project-card"><button type="button" class="card-open" data-project="${p.id}" aria-label="Подробнее: ${escape(p.title)}">${cover(p,projects.indexOf(p))}<span class="card-body"><span class="card-category">${escape(categoryName(p.category))}</span><h3>${escape(p.title)}</h3><p>${escape(p.summary)}</p><span class="card-tags">${p.tags.map(t => `<span>${escape(t)}</span>`).join("")}</span></span></button><div class="card-footer"><span class="status-dot${p.ready ? "" : " pending"}" aria-hidden="true"></span><span>${escape(p.status)}</span><button class="card-arrow" type="button" data-project="${p.id}" aria-label="Открыть карточку ${escape(p.title)}">↗</button><button type="button" class="bookmark${saved.has(p.id)?" is-saved":""}" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?"Убрать из избранного":"В избранное"}: ${escape(p.title)}">${saved.has(p.id)?"★":"☆"}</button></div></article>`).join("");
-    const prefix = state.savedOnly ? "Избранное · " : state.collection ? ({mentor:"Для наставника · ",event:"Для события · ",digital:"Интерактивные сайты · "}[state.collection]) : "";
+    const prefix = state.recentOnly ? "Новое · " : state.savedOnly ? "Избранное · " : state.collection ? ({mentor:"Для наставника · ",event:"Для события · ",digital:"Интерактивные сайты · "}[state.collection]) : "";
     $("results-count").textContent = `${prefix}${filtered.length} ${plural(filtered.length)}`;
     $("empty").hidden = filtered.length > 0;
-    $("reset").hidden = !(state.category !== "all" || q || state.format !== "all" || state.savedOnly || state.collection);
+    $("reset").hidden = !(state.recentOnly || state.category !== "all" || q || state.format !== "all" || state.savedOnly || state.collection);
+    const recentToggle = $("recent-toggle");
+    if (recentToggle) {
+      recentToggle.setAttribute("aria-pressed",String(state.recentOnly));
+      recentToggle.textContent = state.recentOnly ? "Показать все разработки ↗" : "Посмотреть новые работы ↗";
+    }
     $("saved-count").textContent = saved.size;
     $("saved-button").classList.toggle("active", state.savedOnly);
     $("saved-button").setAttribute("aria-pressed", String(state.savedOnly));
@@ -160,7 +166,7 @@
     if (lastFocus?.isConnected) lastFocus.focus({preventScroll:true});
   }
   function reset() {
-    Object.assign(state,{category:"all",query:"",format:"all",savedOnly:false,collection:null});
+    Object.assign(state,{category:"all",query:"",format:"all",savedOnly:false,collection:null,recentOnly:false});
     $("search").value = ""; $("format").value = "all"; render();
   }
   function showViewer(id,index) {
@@ -216,8 +222,18 @@
     if (project) { openProject(project.dataset.project); return; }
     const save = event.target.closest("[data-save], [data-modal-save]");
     if (save) { toggleSaved(save.dataset.save || save.dataset.modalSave); return; }
+    const recentLink = event.target.closest("[data-recent-only]");
+    if (recentLink) {
+      const next = !state.recentOnly;
+      reset();
+      state.recentOnly = next;
+      render();
+      (recentLink.id === "recent-toggle" ? $("recent-toggle") : document.querySelector(".filter-recent"))?.focus({preventScroll:true});
+      $("catalog").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+      return;
+    }
     const filter = event.target.closest("[data-category]");
-    if (filter) { state.category=filter.dataset.category; state.collection=null; render(); document.querySelector(`[data-category="${state.category}"]`)?.focus({preventScroll:true}); return; }
+    if (filter) { state.category=filter.dataset.category; state.collection=null; state.recentOnly=false; render(); document.querySelector(`[data-category="${state.category}"]`)?.focus({preventScroll:true}); return; }
     const collection = event.target.closest("[data-collection]");
     if (collection) { reset(); state.collection=collection.dataset.collection; render(); $("catalog").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); return; }
     const copy = event.target.closest("[data-copy]");
@@ -236,7 +252,7 @@
   },true);
   $("search").addEventListener("input",event=>{state.query=event.target.value;render();});
   $("format").addEventListener("change",event=>{state.format=event.target.value;render();});
-  $("saved-button").addEventListener("click",()=>{state.savedOnly=!state.savedOnly;state.collection=null;render();$("catalog").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
+  $("saved-button").addEventListener("click",()=>{state.savedOnly=!state.savedOnly;state.collection=null;state.recentOnly=false;render();$("catalog").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
   $("reset").addEventListener("click",reset);
   $("empty-reset").addEventListener("click",reset);
   $("dialog-close").addEventListener("click",()=>closeProject());
