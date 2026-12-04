@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://mrkustov927-star.github.io/portfolio-KustovEV/">
   <title>Евгений Кустов — портфолио разработок</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=catalog-accordion-20261116">
+  <link rel="stylesheet" href="styles.css?v=portfolio-update-20261204">
   <script src="materials.js" defer></script>
   <script src="projects.js" defer></script>
-  <script src="app.js?v=catalog-accordion-20261116" defer></script>
+  <script src="app.js?v=portfolio-update-20261204" defer></script>
 </head>
 <body>
   <a class="skip" href="#catalog">К разработкам</a>
@@ -43,7 +43,12 @@
     <section class="hero wrap" aria-labelledby="hero-title"><div class="hero-copy"><p class="eyebrow"><span class="red-dot"></span> ИДЕИ · ПРАКТИКА · ТВОРЧЕСТВО</p><h1 id="hero-title">Мои идеи<br>становятся <span>делом.</span></h1><p class="lead">Библиотека полезных проектов, сайтов и творческих материалов.</p><p class="hero-description">Здесь можно изучить мои разработки, посмотреть настоящие материалы и взять полезные идеи в свою практику.</p><div class="hero-actions"><a class="button primary" href="#catalog">Смотреть работы <span>↗</span></a><button class="text-link plain-button" type="button" data-collection="digital">Интерактивные сайты →</button></div><div class="hero-foot"><span class="tiny-label">ПРАКТИКА, КОТОРОЙ МОЖНО ДЕЛИТЬСЯ</span><span>2025—2026</span></div></div><button class="hero-collage" type="button" data-project="legend-workshop" aria-label="Открыть мастерскую «Азбука легенд родного края»"><span class="feature-top"><span class="mini-tag">КОЛЛЕКЦИЯ ПРАКТИКИ</span><span>СОЗДАНО В КЕМИ</span></span><span class="collage-stage"><img class="collage-sheet sheet-one" src="materials/legends/011.webp" alt="Исследовательская карточка о петроглифах Карелии"><img class="collage-sheet sheet-two" src="materials/ornaments/002.webp" alt="Учебный лист с орнаментом"><img class="collage-sheet sheet-three" src="materials/nosiki/001.webp" alt="Карточка проекта «Носики Первых»"><span class="collage-sticker">От образца<br>к своему делу ↗</span></span><span class="collage-caption"><strong>Материалы,<br>с которыми работают.</strong><span class="round-arrow">↗</span></span></button></section><div class="index-strip wrap"><span><b id="total-stat">26</b> разработок</span><span><b id="materials-stat">200+</b> листов и изображений</span><span><b id="sites-stat">7</b> сайтов и инструментов</span><a class="strip-note" href="https://github.com/mrkustov927-star/portfolio-KustovEV" target="_blank" rel="noopener noreferrer">Исходники на GitHub <span>↗</span></a></div>
     <section class="catalog wrap" id="catalog" aria-labelledby="catalog-title">
       <div class="section-heading"><div><p class="eyebrow">01 / КАТАЛОГ</p><h2 id="catalog-title">От замысла к практике</h2></div><p>Выберите задачу.<br>Найдите подходящий инструмент.</p></div>
-      <p class="catalog-helper">Найдите подходящую разработку по теме, названию или формату.</p><div class="catalog-tools"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="search" type="search" placeholder="Название, тема или аудитория…" autocomplete="off" aria-label="Поиск разработок"><span class="search-hint">ПОИСК</span></label><label class="format-label"><span class="sr-only">Формат</span><select id="format"><option value="all">Все форматы</option><option value="site">Интерактивный сайт</option><option value="print">Для печати</option><option value="method">Методический комплект</option></select></label></div>
+      <p class="catalog-helper">Найдите подходящую разработку по теме, названию или формату.</p>
+      <div class="recent-banner" aria-label="Новое в портфолио">
+        <span class="recent-symbol" aria-hidden="true">✦</span>
+        <div class="recent-copy"><strong>Новые разработки · ноябрь — декабрь 2026</strong><p>13 новых материалов: интерактивные уроки, тренажёры и помощник для первичных отделений.</p></div>
+        <button type="button" id="recent-toggle" data-recent-only aria-pressed="false">Посмотреть новые работы ↗</button>
+      </div><div class="catalog-tools"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="search" type="search" placeholder="Название, тема или аудитория…" autocomplete="off" aria-label="Поиск разработок"><span class="search-hint">ПОИСК</span></label><label class="format-label"><span class="sr-only">Формат</span><select id="format"><option value="all">Все форматы</option><option value="site">Интерактивный сайт</option><option value="print">Для печати</option><option value="method">Методический комплект</option></select></label></div>
       <div class="filters" id="filters" role="group" aria-label="Направление разработки"></div>
       <div class="results-line"><p id="results-count" role="status" aria-live="polite"></p><button id="reset" class="reset" type="button" hidden>Сбросить фильтры <span aria-hidden="true">×</span></button><span class="catalog-note">Карточки · сайты · материалы</span></div>
       <div class="catalog-groups" id="project-grid"></div>
