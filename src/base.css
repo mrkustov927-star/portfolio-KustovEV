@@ -508,3 +508,44 @@ dialog::backdrop{background:#152d3fbd;backdrop-filter:blur(5px)}
 @media(prefers-reduced-motion:reduce){
   .group-chevron,.series-chevron{transition:none!important}
 }
+
+
+/* December 2026 update — recent additions */
+.recent-banner{
+  display:flex;align-items:center;gap:18px;padding:17px 21px;margin:0 0 22px;
+  border-radius:22px;border:1px solid #b7cfd9;
+  background:linear-gradient(143deg,#eaf5f6,#c6dfe8);
+  box-shadow:var(--raised-small)
+}
+.recent-symbol{
+  display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;
+  border-radius:17px;color:#1d6278;font-size:27px;
+  background:linear-gradient(145deg,#c8eced,#92c5d1);box-shadow:var(--raised-small)
+}
+.recent-copy{flex:1;min-width:0}
+.recent-copy strong{display:block;font-size:15px;font-weight:760;color:#25495e;line-height:1.4}
+.recent-copy p{font-size:12px;color:#587484;line-height:1.6;margin-top:5px}
+.recent-banner button{
+  flex:none;min-height:42px;padding:10px 16px;border-radius:14px;
+  background:linear-gradient(145deg,#4c93a4,#2b667b);
+  color:#f0fafb;box-shadow:4px 5px 10px #6a91a87d,inset 1px 1px 3px #defbff55;
+  font-size:11px;font-weight:750;text-align:center
+}
+.recent-banner button:hover{filter:brightness(1.07)}
+.filter-recent{border-color:#77b2c2;color:#1c6b80;font-weight:760;background:linear-gradient(145deg,#d3eff0,#a9d8df)}
+.filter-recent.active{border-color:#236478;background:linear-gradient(145deg,#28748a,#1b5069);color:#fff}
+.new-badge{
+  align-self:flex-start;margin:0 0 8px;padding:5px 9px;border-radius:99px;
+  background:#d1edef;color:#216a7a;font-weight:760;font-size:10px;letter-spacing:.3px
+}
+@media(max-width:800px){
+  .recent-banner{gap:12px;padding:16px}
+  .recent-copy strong{font-size:13px}
+  .recent-banner button{font-size:10px}
+}
+@media(max-width:600px){
+  .recent-banner{flex-wrap:wrap;gap:12px;padding:14px;border-radius:18px}
+  .recent-symbol{width:42px;height:42px;flex-basis:42px}
+  .recent-copy{flex-basis:calc(100% - 54px)}
+  .recent-banner button{width:100%;min-height:42px}
+}
