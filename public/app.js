@@ -130,7 +130,7 @@
     const p = byId.get(id);
     if (!p) return;
     if (!dialog.open) lastFocus = document.activeElement;
-    const resources = p.resources.length ? `<div class="dialog-section"><h3>Открыть материалы</h3>${p.resources.map(r => `<a class="resource" href="${escape(r.url)}" target="_blank" rel="noopener noreferrer"><span><strong>${escape(r.title)}</strong><small>${escape(r.type)}</small></span><span aria-hidden="true">↗</span><span class="sr-only"> — откроется в новой вкладке</span></a>`).join("")}${p.resources.some(r=>r.library)?'<p class="resource-note">Исходные файлы скачиваются без входа в ChatGPT.</p>':""}</div>` : '<p class="description-only">В портфолио пока представлено описание этой разработки. Файл ещё не подключён.</p>';
+    const resources = p.resources.length ? `<div class="dialog-section"><h3>Открыть материалы</h3>${p.resources.map(r => `<a class="resource" href="${escape(r.url)}" target="_blank" rel="noopener noreferrer"><span><strong>${escape(r.title)}</strong><small>${escape(r.type)}</small></span><span aria-hidden="true">↗</span><span class="sr-only"> — откроется в новой вкладке</span></a>`).join("")}${p.resources.some(r=>r.library)?'<p class="resource-note">Исходные файлы скачиваются без входа в ChatGPT.</p>':""}</div>` : p.gallery.length ? '' : '<p class="description-only">В портфолио пока представлено описание этой разработки. Файл ещё не подключён.</p>';
     let galleryOffset = 0;
     const gallerySections = [p.galleryGroup, ...(p.extraGalleryGroups || [])].filter(Boolean).map((key,seriesIndex) => {
       const list = materials.galleries[key] || [];
@@ -178,6 +178,7 @@
     $("viewer-counter").textContent=(viewingIndex+1)+' / '+p.gallery.length;
     $("viewer-download").href=g.original || g.src;$("viewer-download").download=g.originalName || g.title+'.webp';
     $("viewer-download").textContent=g.originalLabel || "Скачать веб-копию";
+    $("viewer-original").hidden=!!g.localOriginal;
     $("viewer-original").href=g.src;$("viewer-original").download=g.title+'.webp';
     $("viewer-original").textContent="Скачать веб-копию · WebP";
     if(!viewer.open)viewer.showModal();

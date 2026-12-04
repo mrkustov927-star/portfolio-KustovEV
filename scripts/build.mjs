@@ -34,6 +34,7 @@ let html=fs.readFileSync('src/template.html','utf8').replace('<div class="catalo
 html=html.replace('<p id="results-count" role="status" aria-live="polite"></p>',`<p id="results-count" role="status" aria-live="polite">${projects.length} работ</p>`);
 const statsContext={window:{}};vm.createContext(statsContext);
 vm.runInContext(fs.readFileSync('public/materials.js','utf8'),statsContext);
+vm.runInContext(fs.readFileSync('public/character-materials.js','utf8'),statsContext);
 const pageCount=Object.values(statsContext.window.PORTFOLIO_MATERIALS.galleries).reduce((n,a)=>n+a.length,0);
 html=html.replace(/(<b id="total-stat">)[^<]*(<\/b>)/,(_,a,b)=>a+projects.length+b)
 .replace(/(<b id="materials-stat">)[^<]*(<\/b>)/,(_,a,b)=>a+pageCount+b)

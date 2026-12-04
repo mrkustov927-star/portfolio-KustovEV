@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import {createHash} from 'node:crypto';
 const projects=JSON.parse(fs.readFileSync('data/projects.json','utf8'));
 const categories=JSON.parse(fs.readFileSync('data/categories.json','utf8'));
 const problems=[];
@@ -10,7 +11,10 @@ const checkPath=p=>{if(p&&!p.startsWith('https://')&&!p.startsWith('#')&&!exists
 for(const p of projects){if(ids.has(p.id))problems.push('Duplicate project: '+p.id);ids.add(p.id);if(!categories.some(c=>c.id===p.category))problems.push('Unknown category: '+p.category);if(p.ready&&!p.resources.length&&!p.galleryGroup)problems.push('Ready without material: '+p.id);checkPath(p.preview);checkPath(p.previewFrame);for(const r of p.resources){checkPath(r.url);if(/sig=|completion_token|download_url/.test(r.url))problems.push('Temporary URL: '+p.id);}}
 const context={window:{}};vm.createContext(context);
 if(exists('materials.js'))vm.runInContext(fs.readFileSync('public/materials.js','utf8'),context);else problems.push('Material index not imported');
+if(exists('character-materials.js'))vm.runInContext(fs.readFileSync('public/character-materials.js','utf8'),context);else problems.push('Character card index missing');
 const galleries=context.window.PORTFOLIO_MATERIALS?.galleries||{};
+for(const [i,n] of [8,6,8].entries()){const key='character-pervyh-series-'+String(i+1).padStart(2,'0');if(galleries[key]?.length!==n)problems.push('Wrong Character cards count: '+key);}
+for(const name of ['overview','registration','reporting'])if(exists('materials/character-pervyh-2026/'+name+'.html'))problems.push('Temporary text page remains: '+name);
 for(const [key,items]of Object.entries(galleries))for(const item of items)checkPath(item.src);
 for(const p of projects)if(p.galleryGroup&&!galleries[p.galleryGroup]?.length)problems.push('Empty gallery: '+p.galleryGroup);
 const html=fs.readFileSync('public/index.html','utf8');
@@ -32,6 +36,12 @@ for(const f of originals.files){
  if(!(originals.releases||[originals.releaseTag]).some(tag=>f.url.startsWith('https://github.com/mrkustov927-star/portfolio-KustovEV/releases/download/'+tag+'/'))||!f.url.endsWith(f.asset)||!f.bytes||!/^[a-f0-9]{64}$/.test(f.sha256))throw new Error('Invalid original metadata: '+f.asset);
 }
 for(const items of Object.values(galleries))for(const g of items){
+ if(g.localOriginal){
+  if(!g.original.startsWith('materials/character-pervyh-2026/')||g.original!==g.src)throw new Error('Invalid local original: '+g.title);
+  const raw=fs.readFileSync(path.join('public',g.original));
+  if(raw.length!==g.originalBytes||createHash('sha256').update(raw).digest('hex')!==g.originalSha256)throw new Error('Local original checksum mismatch: '+g.title);
+  continue;
+ }
  const f=downloadMap.get(g.original);
  if(!f||g.originalSha256!==f.sha256||g.originalBytes!==f.bytes)throw new Error('Missing or inconsistent original: '+g.title);
  if(g.originalWidth&&(!Number.isInteger(g.originalWidth)||!Number.isInteger(g.originalHeight)))throw new Error('Invalid original dimensions');
